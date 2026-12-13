@@ -8,6 +8,7 @@ Replaces run_sphinx_copy.sh and run_sphinx_upload.sh.
 from __future__ import annotations
 
 import dataclasses
+import os
 import shutil
 import subprocess
 from collections.abc import Iterator
@@ -45,9 +46,11 @@ REPOS: list[Repo] = [
     REPO_ORIGIN,
     Repo("tentacle", name="Tentacle"),
     Repo("octohub4", name="Octohub4"),
-    Repo("testbed_heatguard", automodule=True),
+    Repo("testbed_heatguard", entry="/introduction/index"),
     Repo("testbed_showcase", automodule=True, entry="/introduction/index"),
     Repo("testbed_micropython", entry="/user_guide/index"),
+    Repo("testbed_cb_jtag_probe", entry="/introduction/index"),
+    # Repo("testbed_zephyr", entry="/user_guide/index"),
 ]
 
 BASE_DIR = Path.home() / "work_octoprobe"
@@ -66,7 +69,7 @@ _INDEX_TOP_TEMPLATE = jinja2.Template("""
 .. Restructured text comment: IGNORE_SECTION_CHECK
 
 {{ repo.name }}
-====================
+====================================
 
 {% if repo.automodule -%}
 .. automodule:: {{ repo.directory }}
@@ -137,11 +140,22 @@ class SphinxProject:
             shutil.copy2(REPO_ORIGIN.docs_dir / filename, self.repo.docs_dir / filename)
 
     def do_upload(self) -> None:
-        html_dir = self.repo.get_dir("_build/html")
+        print(f"Building docs for: {self.repo.directory}")
+        # Pass the pretty project name to conf.py.
+        env = os.environ | {"SPHINX_DIRECTORY": self.repo.directory}
+        subprocess.run(
+            ["make", "-C", str(self.repo.docs_dir), "clean"],
+            check=True,
+            env=env,
+        )
+        subprocess.run(
+            ["make", "-C", str(self.repo.docs_dir), "html"],
+            check=True,
+            env=env,
+        )
 
+        html_dir = self.repo.get_dir("_build/html")
         print(f"Directory upload: {html_dir}")
-        subprocess.run(["make", "-C", str(self.repo.docs_dir), "clean"], check=True)
-        subprocess.run(["make", "-C", str(self.repo.docs_dir), "html"], check=True)
 
         # Stream the built HTML to the remote server via SSH, re-rooting the
         # tar archive under the repo name on the remote side.
@@ -171,7 +185,14 @@ class SphinxProject:
 
 
 def main() -> None:
+    repos_available: list[Repo] = []
     for repo in REPOS:
+        if not repo.docs_dir.is_dir():
+            print(f"Skipping missing docs directory: {repo.docs_dir}")
+            continue
+        repos_available.append(repo)
+
+    for repo in repos_available:
         project = SphinxProject(repo)
         project.create_top_redirects()
         project.create_index_top()
@@ -179,7 +200,7 @@ def main() -> None:
             continue
         project.copy_shared_files()
 
-    for repo in REPOS:
+    for repo in repos_available:
         project = SphinxProject(repo)
         project.do_upload()
 

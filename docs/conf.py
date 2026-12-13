@@ -22,8 +22,15 @@ slug = re.sub(r"\W+", "-", project.lower())
 # version = theme_version
 # release = theme_version_full
 author = "Hans Märki"
-copyright = "2024,2025 Hans Märki"
+copyright = "2024-2026 Hans Märki"
 language = "en"
+
+# https://sphinx-sitemap.readthedocs.io/en/latest/
+sitemap_indent = 2
+# Default scheme is "{lang}{version}{link}" which adds "en/" to every URL.
+sitemap_url_scheme = "{link}"
+_sphinx_directory = os.environ.get("SPHINX_DIRECTORY", "SPHINX_DIRECTORY-not-defined")
+html_baseurl = f"https://www.octoprobe.org/{_sphinx_directory}/"
 
 extensions = [
     "sphinx_rtd_theme",
@@ -34,6 +41,7 @@ extensions = [
     "sphinx.ext.todo",
     "sphinx.ext.viewcode",
     # "sphinxmermaid",
+    "sphinx_sitemap",
     "sphinxcontrib.mermaid",
 ]
 
@@ -59,6 +67,8 @@ intersphinx_mapping = {
     "tentacle": ("http://docs.octoprobe.org/tentacle/", None),
     "testbed_showcase": ("http://docs.octoprobe.org/testbed_showcase/", None),
     "testbed_micropython": ("http://docs.octoprobe.org/testbed_micropython/", None),
+    "testbed_cb_jtag_probe": ("http://docs.octoprobe.org/testbed_cb_jtag_probe/", None),
+    # "testbed_zephyr": ("http://docs.octoprobe.org/testbed_zephyr/", None),
     # "usbhubctl": ("http://docs.octoprobe.org/usbhubctl/", None),
 }
 
@@ -101,14 +111,15 @@ html_context = {
     # ]
 }
 
+html_static_path = ["_static/"]
+html_css_files = ["custom.css"]
 if "READTHEDOCS" not in os.environ:
-    html_static_path = ["_static/"]
     html_js_files = ["debug.js"]
     html_context["DEBUG"] = True
-html_favicon = "_static/shortcut-icon.png"
+html_favicon = "_static/favicon_octoprobe.png"
 html_logo = "_static/octoprobe-horizontal.png"
 html_show_sourcelink = True
-html_title = "Octoprobe Documentation"
+html_title = f"{project} Documentation"
 
 
 htmlhelp_basename = slug
