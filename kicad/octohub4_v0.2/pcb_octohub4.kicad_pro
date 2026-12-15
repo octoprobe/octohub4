@@ -285,7 +285,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": ""
+      "sch_revision": "0.2"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -877,7 +877,7 @@
       {
         "filename": "pcb_octohub4.kicad_sch",
         "name": "pcb_octohub4",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "uuid": "35c47459-45a7-4753-acae-c8b47e7575e1"
       }
     ],
     "used_designators": "",
@@ -886,7 +886,7 @@
   "sheets": [
     [
       "35c47459-45a7-4753-acae-c8b47e7575e1",
-      "Root"
+      "pcb_octohub4"
     ],
     [
       "88bb2a03-9a6b-4098-9ac0-ade288ccde3d",
